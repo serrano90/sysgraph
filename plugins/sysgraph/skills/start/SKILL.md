@@ -44,6 +44,40 @@ Read only what is needed, with `get_file_contents` on GitHub or Read and Glob in
 
 Do not read source code in this pass, and do not open other repositories or folders outside the chosen one.
 
-Then write a draft repo profile, at most 40 lines, with the fields: purpose, shape, stack, interfaces (APIs, events published and consumed), dependencies (services, datastores), deploy, owners, decisions, and gaps. Mark every fact as `found` (with the file it came from) or `inferred`, and list unknowns as gaps.
+Then fill in the service template below. Use it exactly: same headings, same order, no extra sections, at most 40 lines. Every value ends with its evidence in brackets: `[found: <file>]` or `[inferred: <reason>]`. When nothing is known, write `unknown` and repeat the field under Gaps. Never guess a value to avoid a gap.
+
+```markdown
+# <service name>
+
+**Purpose:** <one sentence>
+**Type:** <single service | service in a monorepo (path) | library | infrastructure>
+**Owner:** <team or people>
+**Lifecycle:** <experimental | production | deprecated>
+**Stack:** <language, framework, runtime>
+
+## Interfaces
+- **APIs:** <name (kind): operations>
+- **Publishes:** <event @ channel>
+- **Subscribes:** <event @ channel>
+
+## Dependencies
+- **Calls:** <service (how)>
+- **Datastores:** <name (engine, read/write)>
+
+## Run and deploy
+- **Run:** <command>
+- **Test:** <command>
+- **Deploy:** <Dockerfile, Kubernetes, Helm, CI>
+
+## Decisions
+- <ADR id, title, status>
+
+## Gaps
+- <field: what is missing and where sysgraph looked>
+
+Completeness: <known fields>/<total fields>
+```
+
+Completeness counts the 13 fields above Decisions (Purpose to Deploy) that are not `unknown`.
 
 Show the profile to the user, then ask one question: map the services this one depends on next, fill the gaps now (`/sysgraph:gaps`), or stop here.
