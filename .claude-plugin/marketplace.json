@@ -1,0 +1,14 @@
+{
+  "name": "sysgraph",
+  "owner": { "name": "sysgraph contributors" },
+  "description": "Claude Code plugins for sysgraph, the living architecture map for distributed systems",
+  "plugins": [
+    {
+      "name": "sysgraph",
+      "source": "./plugins/sysgraph",
+      "description": "Discover services, events, owners and decisions, and check changes against the architecture before you make them",
+      "category": "development",
+      "tags": ["architecture", "microservices", "adr", "mcp"]
+    }
+  ]
+}

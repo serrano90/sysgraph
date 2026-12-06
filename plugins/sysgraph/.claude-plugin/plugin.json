@@ -1,0 +1,11 @@
+{
+  "name": "sysgraph",
+  "displayName": "sysgraph",
+  "version": "0.1.0",
+  "description": "A living architecture map of your distributed system. Scan repos, see services, events, owners and decisions, and check changes before you make them.",
+  "author": { "name": "sysgraph contributors" },
+  "homepage": "https://github.com/serrano90/sysgraph",
+  "repository": "https://github.com/serrano90/sysgraph",
+  "license": "Apache-2.0",
+  "keywords": ["architecture", "microservices", "distributed-systems", "adr", "mcp"]
+}

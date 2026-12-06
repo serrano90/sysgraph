@@ -28,6 +28,17 @@ sysgraph serve   # share the map with AI agents over MCP
 sysgraph check   # check a change against your rules
 ```
 
+## Claude Code plugin
+
+sysgraph ships as a Claude Code plugin from this repo:
+
+```text
+/plugin marketplace add serrano90/sysgraph
+/plugin install sysgraph@sysgraph
+```
+
+See [plugins/sysgraph](plugins/sysgraph/README.md) for what it includes.
+
 ## Contributing
 
 Ideas, use cases and feedback are welcome. Open an issue, and see [CONTRIBUTING.md](CONTRIBUTING.md).
