@@ -12,7 +12,11 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
+      # Check out the branch by name. This repository uses SHA-256 object
+      # ids, and fetching the pull request merge commit by id fails.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
 
       - name: Hook script tests
         run: tests/hooks/run.sh
