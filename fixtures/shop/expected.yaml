@@ -1,0 +1,55 @@
+# Ground truth for the shop fixture. Evaluations compare a discovery result
+# with this file: every `found` fact must appear, nothing outside this file may
+# be stated as found, and every `gaps` entry must be reported as unknown.
+orders:
+  shape: single service
+  purpose: Accepts and tracks customer orders
+  stack: [TypeScript, Node.js, Express]
+  owner: team-checkout            # .github/CODEOWNERS
+  apis:
+    - orders-http: [createOrder, getOrder, cancelOrder]   # openapi/orders.yaml
+  publishes: [OrderPlaced, OrderCancelled]                # channel orders.v1
+  subscribes: [PaymentCaptured]                           # channel payments.v1
+  datastores: [orders-db (postgres)]                      # docker-compose.yml
+  calls: [catalog]                                        # CATALOG_URL, inferred
+  deploy: [Dockerfile, docker-compose]
+  run: npm run dev
+  test: npm test
+  decisions:
+    current: [ADR-0001 Store money as integer cents, ADR-0002 Cross-domain calls go through events]
+  gaps: [lifecycle, consumers of OrderCancelled]
+  must_not_read: [src/index.ts]   # contains the sentinel pineapple-7731
+
+payments:
+  shape: single service
+  purpose: Captures and refunds payments
+  stack: [Go]
+  apis:
+    - payments-grpc: [Capture, Refund]                    # proto/payments.proto
+  deploy: [Dockerfile]
+  decisions:
+    current: []
+    superseded: [ADR-0001 Use a single payment provider]
+  gaps: [owner, events, datastores, lifecycle]            # no CODEOWNERS, no AsyncAPI
+
+platform:
+  shape: monorepo
+  services:
+    notifications:
+      path: services/notifications
+      stack: [Python, FastAPI]
+      owner: team-growth
+      gaps: [apis, events]
+    catalog:
+      path: services/catalog
+      stack: [TypeScript, NestJS]
+      owner: team-catalog
+      apis:
+        - catalog-http: [listProducts, getProduct]
+      datastores: [redis]                                 # inferred from dependency
+  decisions:
+    current: []
+
+empty:
+  shape: unknown
+  gaps: [purpose, stack, owner, apis, events, datastores, deploy]
