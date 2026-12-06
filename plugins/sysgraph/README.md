@@ -44,4 +44,19 @@ GitHub is optional. Without a token, `/sysgraph:start` offers to map the reposit
 | MCP | `sysgraph` | Runs `sysgraph serve --stdio` |
 | MCP | `github` | GitHub's MCP server, read-only, repositories toolset only |
 
+## Service template
+
+`/sysgraph:start` always describes a service with the same template, so results can be compared and checked:
+
+| Section | Fields |
+| --- | --- |
+| Header | Purpose, Type, Owner, Lifecycle, Stack |
+| Interfaces | APIs, Publishes, Subscribes |
+| Dependencies | Calls, Datastores |
+| Run and deploy | Run, Test, Deploy |
+| Decisions | The ADRs that apply |
+| Gaps | Every field that is unknown, and where sysgraph looked |
+
+Each value is marked `found` (with the file it came from) or `inferred`, and the profile ends with a completeness score out of 13.
+
 Everything is kept small so the plugin adds few tokens to each session.
