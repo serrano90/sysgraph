@@ -13,10 +13,22 @@ Gives Claude the sysgraph architecture map: services, events, owners and decisio
 
 To try a local checkout: `claude --plugin-dir ./plugins/sysgraph`.
 
+## Connect GitHub
+
+sysgraph reads your repositories through GitHub's MCP server, read-only and limited to repositories. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with access to the repositories you want to map and only **Contents: Read-only** and **Metadata: Read-only**, then start Claude Code with it set:
+
+```bash
+export GITHUB_PERSONAL_ACCESS_TOKEN=<token>
+claude
+```
+
+Then run `/sysgraph:start`. It checks the connection, asks which service to discover first, and maps that service.
+
 ## What's inside
 
 | Part | Name | What it does |
 | --- | --- | --- |
+| Command | `/sysgraph:start` | Check the GitHub connection, ask which service to start with, and map it |
 | Command | `/sysgraph:scan` | Scan repos and summarise what was found and the main gaps |
 | Command | `/sysgraph:map` | Show the service map, event flow or ownership map |
 | Command | `/sysgraph:gaps` | Interview the owner to fill gaps, then propose a draft PR |
@@ -28,5 +40,6 @@ To try a local checkout: `claude --plugin-dir ./plugins/sysgraph`.
 | Hook | SessionStart | Adds a short card about the current repo |
 | Hook | PostToolUse | Warns in one line when an edited spec affects other services |
 | MCP | `sysgraph` | Runs `sysgraph serve --stdio` |
+| MCP | `github` | GitHub's MCP server, read-only, repositories toolset only |
 
 Everything is kept small so the plugin adds few tokens to each session.
