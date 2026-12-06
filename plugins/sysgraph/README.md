@@ -22,13 +22,15 @@ export GITHUB_PERSONAL_ACCESS_TOKEN=<token>
 claude
 ```
 
-Then run `/sysgraph:start`. It checks the connection, asks which service to discover first, and maps that service.
+Then run `/sysgraph:start`. It asks which service to discover first and maps that service.
+
+GitHub is optional. Without a token, `/sysgraph:start` offers to map the repository in the folder Claude Code is open in, or shows these steps.
 
 ## What's inside
 
 | Part | Name | What it does |
 | --- | --- | --- |
-| Command | `/sysgraph:start` | Check the GitHub connection, ask which service to start with, and map it |
+| Command | `/sysgraph:start` | Use GitHub or the local folder, ask which service to start with, and map it |
 | Command | `/sysgraph:scan` | Scan repos and summarise what was found and the main gaps |
 | Command | `/sysgraph:map` | Show the service map, event flow or ownership map |
 | Command | `/sysgraph:gaps` | Interview the owner to fill gaps, then propose a draft PR |
