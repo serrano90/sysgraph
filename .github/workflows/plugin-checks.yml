@@ -1,0 +1,44 @@
+name: Plugin checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      # This repository uses SHA-256 object ids. actions/checkout creates a
+      # SHA-1 repository before it fetches, which fails here, so clone with
+      # plain git, which picks the right format from the server.
+      - name: Check out
+        env:
+          TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" clone --depth 1 \
+            --branch "$BRANCH" "https://github.com/${GITHUB_REPOSITORY}.git" .
+
+      - name: Hook script tests
+        run: tests/hooks/run.sh
+
+      - name: Fixture check
+        run: tests/fixtures-check.sh
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Validate the plugin
+        run: claude plugin validate ./plugins/sysgraph
+
+      - name: Validate the marketplace
+        run: claude plugin validate .

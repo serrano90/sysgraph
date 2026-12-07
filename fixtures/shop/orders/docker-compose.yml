@@ -1,0 +1,9 @@
+services:
+  orders:
+    build: .
+    environment:
+      DATABASE_URL: postgres://orders-db:5432/orders
+      KAFKA_BROKERS: kafka:9092
+      CATALOG_URL: http://catalog:8080
+  orders-db:
+    image: postgres:17

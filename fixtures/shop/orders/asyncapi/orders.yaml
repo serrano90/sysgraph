@@ -1,0 +1,15 @@
+asyncapi: 3.0.0
+info: { title: Orders events, version: 1.0.0 }
+channels:
+  orders.v1:
+    address: orders.v1
+    messages:
+      OrderPlaced: { name: OrderPlaced }
+      OrderCancelled: { name: OrderCancelled }
+  payments.v1:
+    address: payments.v1
+    messages:
+      PaymentCaptured: { name: PaymentCaptured }
+operations:
+  publishOrderPlaced: { action: send, channel: { $ref: '#/channels/orders.v1' } }
+  onPaymentCaptured: { action: receive, channel: { $ref: '#/channels/payments.v1' } }

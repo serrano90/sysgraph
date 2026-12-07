@@ -1,0 +1,8 @@
+{
+  "name": "orders",
+  "version": "1.4.0",
+  "private": true,
+  "scripts": { "dev": "tsx src/index.ts", "test": "vitest run", "build": "tsc" },
+  "dependencies": { "express": "^5.1.0", "kafkajs": "^2.2.4", "pg": "^8.13.0" },
+  "devDependencies": { "typescript": "^5.7.0", "vitest": "^3.0.0", "tsx": "^4.19.0" }
+}

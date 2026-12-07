@@ -1,0 +1,5 @@
+[project]
+name = "notifications"
+version = "0.3.0"
+description = "Sends order and payment emails"
+dependencies = ["fastapi>=0.115", "aiokafka>=0.12"]
