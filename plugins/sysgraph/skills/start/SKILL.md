@@ -57,11 +57,13 @@ Then fill in the service template below. Use it exactly: same headings, same ord
 
 ## Interfaces
 - **APIs:** <name (kind): operations>
-- **Publishes:** <event @ channel>
-- **Subscribes:** <event @ channel>
+- **Events:** <events this service owns, with their channel>
 
-## Dependencies
-- **Calls:** <service (how)>
+## Communication
+| Direction | With | Style | Protocol | Through | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| <inbound or outbound> | <service, or unknown> | <sync or async> | <HTTP, gRPC, Kafka, ...> | <API operation, or event @ channel> | <found: file, or inferred: reason> |
+
 - **Datastores:** <name (engine, read/write)>
 
 ## Run and deploy
@@ -78,6 +80,15 @@ Then fill in the service template below. Use it exactly: same headings, same ord
 Completeness: <known fields>/<total fields>
 ```
 
-Completeness counts the 13 fields above Decisions (Purpose to Deploy) that are not `unknown`.
+Completeness counts 13 fields that are not `unknown`: Purpose, Type, Owner, Lifecycle, Stack, APIs, Events, inbound communication, outbound communication, Datastores, Run, Test and Deploy.
+
+How to fill the Communication table, one row per link:
+
+- **Outbound sync:** a service this one calls. Evidence is a URL or host in an env var, compose or Helm file (`CATALOG_URL: http://catalog:8080`), or a client generated from another service's spec. A host name alone is `inferred`.
+- **Outbound async:** an event this service publishes (AsyncAPI `send`, or a producer config). `With` is the consumer when known, otherwise `unknown`.
+- **Inbound async:** an event this service subscribes to (AsyncAPI `receive`). `With` is the producer when known, otherwise `unknown`.
+- **Inbound sync:** who calls this service's APIs. One repository rarely shows this, so write one row with `With: unknown` for each API and list it under Gaps as "callers of <api>".
+- Never invent the other side of a link. An unknown `With` is a gap, not a guess. Mapping the neighbouring services later fills these in.
+- Inbound or outbound communication counts as known for completeness only when at least one row in that direction has a known `With`, or when there is evidence the service has no links in that direction.
 
 Show the profile to the user, then ask one question: map the services this one depends on next, fill the gaps now (`/sysgraph:gaps`), or stop here.

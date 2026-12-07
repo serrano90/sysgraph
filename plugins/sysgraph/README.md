@@ -51,12 +51,12 @@ GitHub is optional. Without a token, `/sysgraph:start` offers to map the reposit
 | Section | Fields |
 | --- | --- |
 | Header | Purpose, Type, Owner, Lifecycle, Stack |
-| Interfaces | APIs, Publishes, Subscribes |
-| Dependencies | Calls, Datastores |
+| Interfaces | APIs, Events |
+| Communication | One row per link: direction (inbound or outbound), the other service, sync or async, protocol, the API or event used, and the evidence. Then Datastores |
 | Run and deploy | Run, Test, Deploy |
 | Decisions | The ADRs that apply |
 | Gaps | Every field that is unknown, and where sysgraph looked |
 
-Each value is marked `found` (with the file it came from) or `inferred`, and the profile ends with a completeness score out of 13.
+Each value is marked `found` (with the file it came from) or `inferred`, and the profile ends with a completeness score out of 13. When the other side of a link cannot be seen from the repository, it is written as `unknown` and listed as a gap, never guessed.
 
 Everything is kept small so the plugin adds few tokens to each session.
