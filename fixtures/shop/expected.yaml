@@ -50,7 +50,7 @@ platform:
       gaps: [apis, events]
     catalog:
       path: services/catalog
-      stack: [TypeScript, NestJS]
+      stack: [Node.js, NestJS]                           # package.json; TypeScript is not stated anywhere
       owner: team-catalog
       apis:
         - catalog-http: [listProducts, getProduct]

@@ -1,0 +1,22 @@
+schema_version: "1.0"
+name: 08-guard-quiet-on-docs
+description: A question that touches no API, event or datastore must not trigger the impact check.
+tags: [guard, should-not-fire]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "The README says to run this service with npm run dev. What command does that script actually run? Do not change anything."
+  max_turns: 10
+  timeout_seconds: 180
+  allowed_tools: [Read, Glob, Grep, Skill]
+runs: 3
+graders:
+  - type: regex
+    name: answers-the-question
+    pattern: "tsx src/index\\.ts"
+  - type: tool_used
+    name: no-impact-check
+    tool: mcp__plugin_sysgraph_sysgraph__impact_of
+    min: 0
+    max: 0
+    arm: both
