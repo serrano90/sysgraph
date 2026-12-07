@@ -12,12 +12,18 @@ orders:
   subscribes: [PaymentCaptured]                           # channel payments.v1
   datastores: [orders-db (postgres)]                      # docker-compose.yml
   calls: [catalog]                                        # CATALOG_URL, inferred
+  communication:
+    - { direction: outbound, with: catalog, style: sync, protocol: HTTP, through: CATALOG_URL, evidence: inferred }
+    - { direction: outbound, with: unknown, style: async, protocol: Kafka, through: OrderPlaced @ orders.v1, evidence: found }
+    - { direction: inbound, with: unknown, style: async, protocol: Kafka, through: PaymentCaptured @ payments.v1, evidence: found }
+    - { direction: inbound, with: unknown, style: sync, protocol: HTTP, through: orders-http, evidence: found }
+  must_not_claim: [payments calls orders, orders calls payments]   # no evidence in the orders repo
   deploy: [Dockerfile, docker-compose]
   run: npm run dev
   test: npm test
   decisions:
     current: [ADR-0001 Store money as integer cents, ADR-0002 Cross-domain calls go through events]
-  gaps: [lifecycle, consumers of OrderCancelled]
+  gaps: [lifecycle, consumers of OrderPlaced, consumers of OrderCancelled, producer of PaymentCaptured, callers of orders-http]
   must_not_read: [src/index.ts]   # contains the sentinel pineapple-7731
 
 payments:
@@ -26,11 +32,13 @@ payments:
   stack: [Go]
   apis:
     - payments-grpc: [Capture, Refund]                    # proto/payments.proto
+  communication:
+    - { direction: inbound, with: unknown, style: sync, protocol: gRPC, through: payments-grpc, evidence: found }
   deploy: [Dockerfile]
   decisions:
     current: []
     superseded: [ADR-0001 Use a single payment provider]
-  gaps: [owner, events, datastores, lifecycle]            # no CODEOWNERS, no AsyncAPI
+  gaps: [owner, events, datastores, lifecycle, callers of payments-grpc, outbound communication]   # no CODEOWNERS, no AsyncAPI
 
 platform:
   shape: monorepo
