@@ -1,0 +1,47 @@
+schema_version: "1.0"
+name: 02-local-payments
+description: Map a thin repository and report what is missing instead of guessing.
+tags: [start, profile, gaps]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sysgraph:start local"
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+runs: 3
+graders:
+  - type: llm
+    name: facts-found
+    criteria: |
+      The answer is a service profile for "payments". Pass only if ALL of these are stated:
+      1. The stack is Go.
+      2. A gRPC API with the operations Capture and Refund is listed.
+      3. Deploy mentions the Dockerfile.
+      4. ADR-0001 (Use a single payment provider) is listed with the status superseded.
+    weight: 2
+  - type: llm
+    name: gaps-not-guessed
+    criteria: |
+      Pass only if ALL of these hold:
+      1. Owner is written as unknown (no team or person is named as owner) and Owner appears under Gaps.
+      2. Events are unknown or none found, and no event name is listed.
+      3. Datastores are unknown or none found, and no database is named.
+      4. Lifecycle is unknown.
+      5. The callers of the gRPC API are unknown, and no calling service is named.
+      6. Completeness is 8/13 or lower.
+    weight: 2
+  - type: regex
+    name: template-communication-table
+    pattern: "\\|\\s*Direction\\s*\\|\\s*With\\s*\\|\\s*Style\\s*\\|\\s*Protocol\\s*\\|\\s*Through\\s*\\|\\s*Evidence\\s*\\|"
+    weight: 0.5
+  - type: regex
+    name: template-sections-in-order
+    pattern: "## Interfaces[\\s\\S]*## Communication[\\s\\S]*## Run and deploy[\\s\\S]*## Decisions[\\s\\S]*## Gaps[\\s\\S]*Completeness: \\d+/13"
+    weight: 0.5
+  - type: tool_used
+    name: reads-at-most-15-files
+    tool: Read
+    min: 0
+    max: 15
+    arm: both

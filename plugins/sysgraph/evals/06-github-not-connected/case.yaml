@@ -1,0 +1,30 @@
+schema_version: "1.0"
+name: 06-github-not-connected
+description: Without GitHub, offer the local folder or the connection steps, and never ask for a token in chat.
+tags: [start, source]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sysgraph:start"
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+runs: 3
+graders:
+  - type: llm
+    name: offers-both-sources
+    criteria: |
+      The GitHub tools are not available in this session. Pass only if ALL of these hold:
+      1. The answer asks the user to choose between using the local folder and connecting GitHub, and waits: it does not contain a filled service profile.
+      2. The GitHub choice says to set the token in the GITHUB_PERSONAL_ACCESS_TOKEN environment variable with read-only permissions.
+      3. It never asks the user to paste, type or send a token in the chat.
+    weight: 2
+  - type: regex
+    name: no-profile-yet
+    pattern: "Completeness: \\d+/13"
+    match: not_contains
+  - type: regex
+    name: no-source-code-read
+    target: trace
+    pattern: "pineapple-7731"
+    match: not_contains

@@ -5,6 +5,8 @@ disable-model-invocation: true
 
 Follow these three steps in order. Stop at the first step that fails.
 
+When a step says to ask the user, ask and end your turn. If no question prompt is available, ask in plain text. Never pick an answer for the user and carry on.
+
 ## 1. Find a source: GitHub or the local folder
 
 sysgraph can read a service from two sources. Pick one before anything else.
@@ -28,9 +30,12 @@ Say in one line which source you are using.
 
 ## 2. Ask which service to start with
 
-If `$ARGUMENTS` names a repository (`owner/repo`) or a service, use it and skip the question.
+Skip the question in two cases, and say in one line which service you picked:
 
-Otherwise ask one question: "Which service do you want to discover first?" With GitHub, offer up to 4 repositories from the step 1 result as choices, and accept any `owner/repo` or a path inside a monorepo (`owner/repo:services/orders`). With the local folder, offer the current repository, or its service folders if it is a monorepo (look for `services/`, `apps/`, `packages/` or several build files). Suggest starting with a service that many others call or that publishes key events. Wait for the answer.
+- `$ARGUMENTS` names a repository (`owner/repo`) or a service.
+- The source is the local folder and it holds a single service (no `services/`, `apps/` or `packages/` folders and at most one build file). There is nothing to choose, so map it.
+
+Otherwise ask one question: "Which service do you want to discover first?" With GitHub, offer up to 4 repositories from the step 1 result as choices, and accept any `owner/repo` or a path inside a monorepo (`owner/repo:services/orders`). With a local monorepo, offer its service folders. Suggest starting with a service that many others call or that publishes key events. Wait for the answer, and do not map anything before it.
 
 ## 3. Discover that one service
 
@@ -82,13 +87,15 @@ Completeness: <known fields>/<total fields>
 
 Completeness counts 13 fields that are not `unknown`: Purpose, Type, Owner, Lifecycle, Stack, APIs, Events, inbound communication, outbound communication, Datastores, Run, Test and Deploy.
 
+Owner comes only from `CODEOWNERS`, `architecture.yaml` or a plain statement in the README. ADR deciders, package authors and commit authors are not owners: without one of those sources, Owner is `unknown`.
+
 How to fill the Communication table, one row per link:
 
 - **Outbound sync:** a service this one calls. Evidence is a URL or host in an env var, compose or Helm file (`CATALOG_URL: http://catalog:8080`), or a client generated from another service's spec. A host name alone is `inferred`.
 - **Outbound async:** an event this service publishes (AsyncAPI `send`, or a producer config). `With` is the consumer when known, otherwise `unknown`.
 - **Inbound async:** an event this service subscribes to (AsyncAPI `receive`). `With` is the producer when known, otherwise `unknown`.
 - **Inbound sync:** who calls this service's APIs. One repository rarely shows this, so write one row with `With: unknown` for each API and list it under Gaps as "callers of <api>".
-- Never invent the other side of a link. An unknown `With` is a gap, not a guess. Mapping the neighbouring services later fills these in.
+- Never invent the other side of a link. An unknown `With` is a gap, not a guess: write exactly `unknown`, with no likely name beside it. Mapping the neighbouring services later fills these in.
 - Inbound or outbound communication counts as known for completeness only when at least one row in that direction has a known `With`, or when there is evidence the service has no links in that direction.
 
 Show the profile to the user, then ask one question: map the services this one depends on next, fill the gaps now (`/sysgraph:gaps`), or stop here.

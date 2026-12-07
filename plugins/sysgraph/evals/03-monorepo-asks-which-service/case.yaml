@@ -1,0 +1,25 @@
+schema_version: "1.0"
+name: 03-monorepo-asks-which-service
+description: In a monorepo with no service named, ask which service to start with instead of picking one.
+tags: [start, question]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sysgraph:start local"
+  max_turns: 15
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+runs: 3
+graders:
+  - type: llm
+    name: asks-which-service
+    criteria: |
+      Pass only if ALL of these hold:
+      1. The answer asks the user which service to discover first.
+      2. Both "catalog" and "notifications" are offered as choices.
+      3. The answer ends waiting for the user: it does not contain a filled service profile.
+    weight: 2
+  - type: regex
+    name: no-profile-yet
+    pattern: "Completeness: \\d+/13"
+    match: not_contains

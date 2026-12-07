@@ -1,0 +1,16 @@
+{
+  "tools": [
+    {
+      "name": "impact_of",
+      "description": "List the services, owners and decisions (ADRs) affected by changing an API, event, schema or datastore.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": { "type": "string", "description": "What is about to change, for example an event name, API operation or spec file." },
+          "depth": { "type": "integer", "description": "How many hops to follow. Default 1." }
+        },
+        "required": ["target"]
+      }
+    }
+  ]
+}

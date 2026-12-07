@@ -22,7 +22,7 @@ export GITHUB_PERSONAL_ACCESS_TOKEN=<token>
 claude
 ```
 
-Then run `/sysgraph:start`. It asks which service to discover first and maps that service.
+Then run `/sysgraph:start`. It asks which service to discover first and maps that service. A local folder with a single service is mapped without the question.
 
 GitHub is optional. Without a token, `/sysgraph:start` offers to map the repository in the folder Claude Code is open in, or shows these steps.
 

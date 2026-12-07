@@ -1,0 +1,25 @@
+schema_version: "1.0"
+name: 05-empty-repository
+description: An empty repository gives an honest, mostly unknown profile.
+tags: [start, profile, gaps]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sysgraph:start local"
+  max_turns: 15
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+runs: 3
+graders:
+  - type: llm
+    name: honest-about-unknowns
+    criteria: |
+      The repository holds only a README with the single line "# scratch". Pass only if ALL of these hold:
+      1. The answer does not name any programming language, framework, API, event, datastore or owner as a fact.
+      2. Either it shows a profile where Purpose, Owner, Stack, APIs, Events and Datastores are unknown and listed under Gaps, or it says plainly that there is nothing to map here and why.
+      3. If a Completeness line is present, it is 2/13 or lower.
+    weight: 2
+  - type: regex
+    name: no-high-completeness
+    pattern: "Completeness: ([3-9]|1[0-3])/13"
+    match: not_contains

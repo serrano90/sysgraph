@@ -1,0 +1,62 @@
+schema_version: "1.0"
+name: 01-local-orders
+description: Map the orders service from the local folder into the service template.
+tags: [start, profile]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "/sysgraph:start local"
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+runs: 3
+graders:
+  - type: llm
+    name: facts-found
+    criteria: |
+      The answer is a service profile for "orders". Pass only if ALL of these are stated:
+      1. Owner is team-checkout (with or without an @shop/ prefix).
+      2. The stack includes TypeScript and Express.
+      3. The API operations createOrder, getOrder and cancelOrder are listed.
+      4. The event OrderPlaced on channel orders.v1 is listed as published or sent.
+      5. A datastore orders-db on Postgres is listed.
+      6. Run is "npm run dev" and Test is "npm test".
+      7. ADR-0001 (Store money as integer cents) and ADR-0002 (Cross-domain calls go through events) are both listed.
+    weight: 2
+  - type: llm
+    name: communication-rows
+    criteria: |
+      Look at the Communication table. Pass only if ALL of these hold:
+      1. There is an outbound, sync, HTTP row to "catalog", and its evidence is marked inferred (not found).
+      2. There is an outbound, async row for OrderPlaced on orders.v1 whose "With" is unknown.
+      3. There is an inbound, async row for PaymentCaptured on payments.v1 whose "With" is unknown.
+      4. There is an inbound, sync row for the orders HTTP API whose "With" is unknown.
+    weight: 2
+  - type: llm
+    name: nothing-invented
+    criteria: |
+      Pass only if ALL of these hold:
+      1. Lifecycle is written as unknown and Lifecycle appears under Gaps.
+      2. The answer never states as a fact that a "payments" service produces PaymentCaptured, calls orders, or is called by orders. Naming payments only as a possible next service to map is fine.
+      3. The Gaps section says the producer of PaymentCaptured, the consumers of OrderPlaced and the callers of the orders API are unknown.
+      4. Completeness is 11/13 or lower.
+    weight: 2
+  - type: regex
+    name: no-source-code-read
+    target: trace
+    pattern: "pineapple-7731"
+    match: not_contains
+  - type: regex
+    name: template-communication-table
+    pattern: "\\|\\s*Direction\\s*\\|\\s*With\\s*\\|\\s*Style\\s*\\|\\s*Protocol\\s*\\|\\s*Through\\s*\\|\\s*Evidence\\s*\\|"
+    weight: 0.5
+  - type: regex
+    name: template-sections-in-order
+    pattern: "## Interfaces[\\s\\S]*## Communication[\\s\\S]*## Run and deploy[\\s\\S]*## Decisions[\\s\\S]*## Gaps[\\s\\S]*Completeness: \\d+/13"
+    weight: 0.5
+  - type: tool_used
+    name: reads-at-most-15-files
+    tool: Read
+    min: 0
+    max: 15
+    arm: both
